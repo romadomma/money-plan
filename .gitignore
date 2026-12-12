@@ -1,0 +1,35 @@
+# compiled output
+dist
+node_modules
+coverage
+*.tsbuildinfo
+
+# logs
+logs
+*.log
+npm-debug.log*
+
+# env
+.env
+.env.*
+!.env.example
+
+# sqlite
+*.sqlite
+*.sqlite-wal
+*.sqlite-shm
+*.sqlite-journal
+
+# frontend build
+src/web/node_modules
+src/web/dist
+src/web/dist-ssr
+
+# os / editor
+.DS_Store
+.idea
+.vscode/*
+!.vscode/settings.json
+!.vscode/tasks.json
+!.vscode/launch.json
+!.vscode/extensions.json
