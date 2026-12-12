@@ -23,6 +23,20 @@ describe('AppController (e2e)', () => {
       .expect('Hello World!');
   });
 
+  it('POST /payment-events rejects a body without a name', () => {
+    return request(app.getHttpServer())
+      .post('/payment-events')
+      .send({ amount: 10 })
+      .expect(400);
+  });
+
+  it('GET /payment-events rejects a query date that is not a date', () => {
+    return request(app.getHttpServer())
+      .get('/payment-events')
+      .query({ from: 'not-a-date' })
+      .expect(400);
+  });
+
   afterEach(async () => {
     await app.close();
   });

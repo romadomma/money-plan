@@ -1,2 +1,1 @@
-// Tables are declared here with sqliteTable from 'drizzle-orm/sqlite-core'.
-export {};
+export { paymentEvents } from '../domains/payment-events/payment-event.entity.js';
