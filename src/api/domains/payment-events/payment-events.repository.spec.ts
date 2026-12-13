@@ -28,12 +28,14 @@ describe('PaymentEventsRepository', () => {
 
   it('creates, reads, lists by date and updates a payment event', () => {
     const created = repository.createOne({
+      date: '2026-12-12',
       name: 'rent',
       amount: 1200,
       isPeriodic: true,
     });
 
     expect(created.id).toBe(1);
+    expect(created.date).toBe('2026-12-12');
     expect(created.name).toBe('rent');
     expect(created.amount).toBe(1200);
     expect(created.isPeriodic).toBe(true);
@@ -61,5 +63,8 @@ describe('PaymentEventsRepository', () => {
     expect(updated?.updatedAt.getTime()).toBeGreaterThanOrEqual(
       created.updatedAt.getTime(),
     );
+
+    expect(repository.deleteOne(created.id).id).toBe(created.id);
+    expect(repository.getOne(created.id)).toBeUndefined();
   });
 });

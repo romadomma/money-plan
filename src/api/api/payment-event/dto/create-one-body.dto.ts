@@ -1,6 +1,7 @@
 import { z } from 'zod';
 
 export const createOneBodySchema = z.object({
+  date: z.iso.date(),
   name: z.string().min(1),
   amount: z.number().optional(),
   isPeriodic: z.boolean().optional(),

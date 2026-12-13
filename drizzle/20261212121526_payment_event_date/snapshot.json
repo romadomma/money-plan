@@ -1,0 +1,124 @@
+{
+  "version": "7",
+  "dialect": "sqlite",
+  "id": "81bc9f7c-6d8e-4c45-abb3-646d82844aab",
+  "prevIds": [
+    "644f46fc-6a39-4519-ab6c-9802055dc502"
+  ],
+  "ddl": [
+    {
+      "name": "payment_events",
+      "entityType": "tables"
+    },
+    {
+      "table": "payment_events",
+      "name": "created_at",
+      "type": "integer",
+      "notNull": true,
+      "autoincrement": false,
+      "default": "(unixepoch('now'))",
+      "generated": null,
+      "entityType": "columns"
+    },
+    {
+      "table": "payment_events",
+      "name": "updated_at",
+      "type": "integer",
+      "notNull": true,
+      "autoincrement": false,
+      "default": "(unixepoch('now'))",
+      "generated": null,
+      "entityType": "columns"
+    },
+    {
+      "table": "payment_events",
+      "name": "id",
+      "type": "integer",
+      "notNull": false,
+      "autoincrement": true,
+      "default": null,
+      "generated": null,
+      "entityType": "columns"
+    },
+    {
+      "table": "payment_events",
+      "name": "date",
+      "type": "text",
+      "notNull": true,
+      "autoincrement": false,
+      "default": null,
+      "generated": null,
+      "entityType": "columns"
+    },
+    {
+      "table": "payment_events",
+      "name": "amount",
+      "type": "numeric",
+      "notNull": true,
+      "autoincrement": false,
+      "default": "0",
+      "generated": null,
+      "entityType": "columns"
+    },
+    {
+      "table": "payment_events",
+      "name": "is_periodic",
+      "type": "integer",
+      "notNull": true,
+      "autoincrement": false,
+      "default": "false",
+      "generated": null,
+      "entityType": "columns"
+    },
+    {
+      "table": "payment_events",
+      "name": "move_to_workday",
+      "type": "integer",
+      "notNull": true,
+      "autoincrement": false,
+      "default": "false",
+      "generated": null,
+      "entityType": "columns"
+    },
+    {
+      "table": "payment_events",
+      "name": "name",
+      "type": "text",
+      "notNull": true,
+      "autoincrement": false,
+      "default": null,
+      "generated": null,
+      "entityType": "columns"
+    },
+    {
+      "table": "payment_events",
+      "name": "description",
+      "type": "text",
+      "notNull": false,
+      "autoincrement": false,
+      "default": null,
+      "generated": null,
+      "entityType": "columns"
+    },
+    {
+      "table": "payment_events",
+      "name": "meta",
+      "type": "text",
+      "notNull": true,
+      "autoincrement": false,
+      "default": "(json('{}'))",
+      "generated": null,
+      "entityType": "columns"
+    },
+    {
+      "table": "payment_events",
+      "name": "payment_events_pk",
+      "columns": [
+        "id"
+      ],
+      "nameExplicit": false,
+      "entityType": "pks"
+    }
+  ],
+  "renames": []
+}

@@ -1,4 +1,8 @@
-import { Injectable, InternalServerErrorException } from '@nestjs/common';
+import {
+  Injectable,
+  InternalServerErrorException,
+  NotFoundException,
+} from '@nestjs/common';
 import { InjectDrizzle } from '@nestjs/drizzle';
 import { and, desc, eq, gte, lte, type SQL } from 'drizzle-orm';
 import type { NodeSQLiteDatabase } from 'drizzle-orm/node-sqlite';
@@ -70,5 +74,17 @@ export class PaymentEventsRepository {
       .where(eq(paymentEvents.id, id))
       .returning()
       .get();
+  }
+
+  public deleteOne(id: number): PaymentEventEntity {
+    const row = this.db
+      .delete(paymentEvents)
+      .where(eq(paymentEvents.id, id))
+      .returning()
+      .get();
+    if (!row) {
+      throw new NotFoundException('Платежное событие не найдено.');
+    }
+    return row;
   }
 }

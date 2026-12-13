@@ -1,0 +1,1 @@
+ALTER TABLE `payment_events` ADD `date` text NOT NULL;

@@ -1,4 +1,14 @@
-import { Body, Controller, Get, Param, ParseIntPipe, Post, Put, Query } from '@nestjs/common';
+import {
+  Body,
+  Controller,
+  Delete,
+  Get,
+  Param,
+  ParseIntPipe,
+  Post,
+  Put,
+  Query,
+} from '@nestjs/common';
 import { PaymentEventsRepository } from '../../domains/payment-events/payment-events.repository.js';
 import {
   createOneBodySchema,
@@ -38,5 +48,10 @@ export class PaymentEventsController {
     @Body({ schema: createOneBodySchema }) updateDto: CreateOneBodyDto,
   ) {
     return this.paymentEvents.updateOne(id, updateDto);
+  }
+
+  @Delete(':id')
+  public deleteOne(@Param('id', ParseIntPipe) id: number) {
+    return this.paymentEvents.deleteOne(id);
   }
 }

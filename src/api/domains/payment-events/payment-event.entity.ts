@@ -10,6 +10,7 @@ export const paymentEvents = snakeCase.table('payment_events', {
     .default(now)
     .$onUpdate(() => new Date()),
   id: integer().primaryKey({ autoIncrement: true }),
+  date: text().notNull(),
   amount: numeric({ mode: 'number' }).notNull().default(0),
   isPeriodic: integer({ mode: 'boolean' }).notNull().default(false),
   moveToWorkday: integer({ mode: 'boolean' }).notNull().default(false),
