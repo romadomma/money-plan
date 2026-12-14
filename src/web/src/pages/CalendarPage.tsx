@@ -1,6 +1,6 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { Pencil, Trash2 } from 'lucide-react'
-import { useMemo, useState } from 'react'
+import { useEffect, useMemo, useRef, useState } from 'react'
 import { fetchPeriodBalance } from '../api/balance.ts'
 import {
   deletePaymentEvent,
@@ -28,6 +28,9 @@ const MONTHS = [
 ]
 
 const WEEKDAYS = ['пн', 'вт', 'ср', 'чт', 'пт', 'сб', 'вс']
+const MOBILE_BREAKPOINT = 720
+const SHEET_COLLAPSED_MIN_PX = 180
+const SHEET_COLLAPSED_VH = 0.24
 
 type DayCell = {
   date: Date
@@ -139,7 +142,79 @@ export function CalendarPage() {
   const [creating, setCreating] = useState(false)
   const [editing, setEditing] = useState<PaymentEvent | null>(null)
   const [pendingDelete, setPendingDelete] = useState<PaymentEvent | null>(null)
+  const [isMobile, setIsMobile] = useState(false)
+  const [sidebarExpanded, setSidebarExpanded] = useState(false)
+  const [sheetTop, setSheetTop] = useState(0)
+  const [sheetTopPx, setSheetTopPx] = useState<number | null>(null)
+  const [isSheetDragging, setIsSheetDragging] = useState(false)
+  const headerRef = useRef<HTMLElement>(null)
+  const sheetBoundsRef = useRef({ expanded: 0, collapsed: 0 })
+  const sheetDragStartY = useRef(0)
+  const sheetDragStartTop = useRef(0)
   const queryClient = useQueryClient()
+
+  function getSheetBounds() {
+    const viewportHeight = window.innerHeight
+    const collapsedHeight = Math.max(
+      SHEET_COLLAPSED_MIN_PX,
+      viewportHeight * SHEET_COLLAPSED_VH,
+    )
+    const expanded = sheetTop > 0 ? sheetTop : 96
+    const collapsed = viewportHeight - collapsedHeight
+    return { expanded, collapsed }
+  }
+
+  useEffect(() => {
+    const media = window.matchMedia(`(max-width: ${MOBILE_BREAKPOINT}px)`)
+    const syncMobile = () => {
+      setIsMobile(media.matches)
+      if (!media.matches) {
+        setSidebarExpanded(false)
+      }
+    }
+    syncMobile()
+    media.addEventListener('change', syncMobile)
+    return () => media.removeEventListener('change', syncMobile)
+  }, [])
+
+  function onSheetTouchStart(event: React.TouchEvent<HTMLDivElement>) {
+    if (!isMobile) return
+    const bounds = getSheetBounds()
+    sheetBoundsRef.current = bounds
+    const currentTop =
+      sheetTopPx ??
+      (sidebarExpanded ? bounds.expanded : bounds.collapsed)
+    sheetDragStartY.current = event.touches[0]?.clientY ?? 0
+    sheetDragStartTop.current = currentTop
+    setSheetTopPx(currentTop)
+    setIsSheetDragging(true)
+  }
+
+  function onSheetTouchMove(event: React.TouchEvent<HTMLDivElement>) {
+    if (!isMobile || !isSheetDragging) return
+    const touchY = event.touches[0]?.clientY
+    if (touchY === undefined) return
+    event.preventDefault()
+    const { expanded, collapsed } = sheetBoundsRef.current
+    const nextTop = Math.min(
+      collapsed,
+      Math.max(expanded, sheetDragStartTop.current + (touchY - sheetDragStartY.current)),
+    )
+    setSheetTopPx(nextTop)
+  }
+
+  function onSheetTouchEnd() {
+    if (!isMobile || !isSheetDragging) return
+    const { expanded, collapsed } = sheetBoundsRef.current
+    const currentTop =
+      sheetTopPx ??
+      (sidebarExpanded ? expanded : collapsed)
+    const snapExpanded =
+      currentTop < (expanded + collapsed) / 2
+    setIsSheetDragging(false)
+    setSidebarExpanded(snapExpanded)
+    setSheetTopPx(snapExpanded ? expanded : collapsed)
+  }
   const removeEvent = useMutation({
     mutationFn: deletePaymentEvent,
     onSuccess: async () => {
@@ -171,6 +246,28 @@ export function CalendarPage() {
     ],
     queryFn: () => fetchPaymentEvents(rangeStart, rangeEnd),
   })
+
+  useEffect(() => {
+    if (!isMobile) return
+
+    const updateSheetTop = () => {
+      const header = headerRef.current
+      if (!header) return
+      setSheetTop(header.getBoundingClientRect().bottom + 8)
+    }
+
+    updateSheetTop()
+    window.addEventListener('resize', updateSheetTop)
+    return () => window.removeEventListener('resize', updateSheetTop)
+  }, [isMobile, year, month, periodBalance.isFetching, paymentEvents.isFetching])
+
+  useEffect(() => {
+    if (!isMobile || isSheetDragging) return
+    const bounds = getSheetBounds()
+    sheetBoundsRef.current = bounds
+    setSheetTopPx(sidebarExpanded ? bounds.expanded : bounds.collapsed)
+  }, [isMobile, sheetTop, sidebarExpanded, isSheetDragging])
+
   const selectedDate = formatDate(selected)
   const dayEvents = (paymentEvents.data ?? []).filter(
     (event) => event.date === selectedDate,
@@ -225,8 +322,15 @@ export function CalendarPage() {
   }
 
   return (
-    <main className="calendar">
-      <header className="calendar__header">
+    <main
+      className={[
+        'calendar',
+        isMobile ? 'calendar--mobile-sheet' : '',
+      ]
+        .filter(Boolean)
+        .join(' ')}
+    >
+      <header ref={headerRef} className="calendar__header">
         <div className="calendar__headline">
           <div className="calendar__nav">
             <button
@@ -328,7 +432,22 @@ export function CalendarPage() {
         </div>
       </section>
 
-      <aside className="day" aria-label="Выбранный день">
+      <aside
+        className={[
+          'day',
+          isMobile ? 'day--sheet' : '',
+          isMobile && isSheetDragging ? 'day--sheet-dragging' : '',
+          isMobile && sidebarExpanded ? 'day--expanded' : '',
+        ]
+          .filter(Boolean)
+          .join(' ')}
+        aria-label="Выбранный день"
+        style={
+          isMobile && sheetTopPx !== null
+            ? { top: `${sheetTopPx}px` }
+            : undefined
+        }
+      >
         <button
           type="button"
           className="day__add"
@@ -337,19 +456,28 @@ export function CalendarPage() {
         >
           +
         </button>
-        <div className="day__head">
-          <div className="day__title">
-            <p className="day__weekday">
-              {selected.toLocaleDateString('ru-RU', { weekday: 'long' })}
+        <div
+          className="day__sheet-grab"
+          onTouchStart={onSheetTouchStart}
+          onTouchMove={onSheetTouchMove}
+          onTouchEnd={onSheetTouchEnd}
+          onTouchCancel={onSheetTouchEnd}
+        >
+          <div className="day__sheet-handle" aria-hidden="true" />
+          <div className="day__head">
+            <div className="day__title">
+              <p className="day__weekday">
+                {selected.toLocaleDateString('ru-RU', { weekday: 'long' })}
+              </p>
+              <h2>{formatLong(selected)}</h2>
+            </div>
+            <p className="day__total day__total--all">
+              <span>На текущий день</span>
+              <span className={amountClass(selectedDayBalance)}>
+                {balanceAmountLabel(selectedDayBalance)}
+              </span>
             </p>
-            <h2>{formatLong(selected)}</h2>
           </div>
-          <p className="day__total day__total--all">
-            <span>На текущий день</span>
-            <span className={amountClass(selectedDayBalance)}>
-              {balanceAmountLabel(selectedDayBalance)}
-            </span>
-          </p>
         </div>
         <div className="day__lists">
           <EventList
