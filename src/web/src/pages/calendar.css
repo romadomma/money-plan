@@ -20,6 +20,35 @@
   gap: 16px;
 }
 
+.calendar__headline {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 16px 24px;
+  min-width: 0;
+}
+
+.calendar__period-totals {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px 20px;
+}
+
+.calendar__period-total {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+  margin: 0;
+  font-size: 14px;
+  color: #6d6574;
+}
+
+.calendar__period-total .day__amount {
+  font-size: 18px;
+  font-weight: 600;
+}
+
 .calendar__nav {
   display: flex;
   align-items: center;

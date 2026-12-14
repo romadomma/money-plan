@@ -1,10 +1,10 @@
 import { Module } from '@nestjs/common';
 import { PaymentEventsModule } from '@infrastructure/payment-events/payment-events.module.js';
-import { GetPaymentEventsListUseCase } from './use-cases/get-payment-events-list.use-case.js';
+import { PaymentEventsListService } from '@application/payment-events/services/payment-events-list.service.js';
 
 @Module({
   imports: [PaymentEventsModule],
-  providers: [GetPaymentEventsListUseCase],
-  exports: [GetPaymentEventsListUseCase],
+  providers: [PaymentEventsListService],
+  exports: [PaymentEventsListService],
 })
 export class PaymentEventsApplicationModule {}

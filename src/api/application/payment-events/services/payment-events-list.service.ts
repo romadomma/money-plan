@@ -1,4 +1,3 @@
-import { UseCase } from '@api/types/use-case.js';
 import { parseIsoDateString, toIsoDateString } from '@api/utils/dates.js';
 import { Injectable } from '@nestjs/common';
 import { PaymentEventEntity } from '@infrastructure/payment-events/payment-event.entity.js';
@@ -22,7 +21,7 @@ export type GetPaymentEventsListParams = {
   to?: Date;
 };
 
-function weekendShiftDays(day: Date): number {
+const weekendShiftDays = (day: Date): number => {
   day = startOfDay(day);
   if (isFriday(day)) {
     return 2;
@@ -36,11 +35,11 @@ function weekendShiftDays(day: Date): number {
   return 0;
 }
 
-function expandPeriodicOccurrences(
+const expandPeriodicOccurrences = (
   template: PaymentEventEntity,
   from: Date,
   to: Date,
-): PaymentEventEntity[] {
+): PaymentEventEntity[] => {
   const templateStart = parseIsoDateString(template.date);
   const dayOfMonth = templateStart.getDate();
   const rangeStart = startOfDay(from);
@@ -64,7 +63,7 @@ function expandPeriodicOccurrences(
   return occurrences;
 }
 
-function applyMoveToWorkday(event: PaymentEventEntity): PaymentEventEntity {
+const applyMoveToWorkday = (event: PaymentEventEntity): PaymentEventEntity => {
   if (!event.moveToWorkday) {
     return event;
   }
@@ -84,11 +83,11 @@ function applyMoveToWorkday(event: PaymentEventEntity): PaymentEventEntity {
   };
 }
 
-function isInPeriod(
+const isInPeriod = (
   date: string,
   from: Date | undefined,
   to: Date | undefined,
-): boolean {
+): boolean => {
   if (from && date < toIsoDateString(from)) {
     return false;
   }
@@ -99,12 +98,10 @@ function isInPeriod(
 }
 
 @Injectable()
-export class GetPaymentEventsListUseCase
-  implements UseCase<GetPaymentEventsListParams, PaymentEventEntity[]>
-{
+export class PaymentEventsListService {
   constructor(private readonly repository: PaymentEventsRepository) {}
 
-  public execute({
+  public getList({
     from,
     to,
   }: GetPaymentEventsListParams): PaymentEventEntity[] {

@@ -9,7 +9,7 @@ import {
   Put,
   Query,
 } from '@nestjs/common';
-import { GetPaymentEventsListUseCase } from '@application/payment-events/use-cases/index.js';
+import { PaymentEventsListService } from '@application/payment-events/services/index.js';
 import { PaymentEventsRepository } from '@infrastructure/payment-events/payment-events.repository.js';
 import {
   createOneBodySchema,
@@ -23,7 +23,7 @@ import {
 @Controller('payment-events')
 export class PaymentEventsController {
   constructor(
-    private readonly getPaymentEventsList: GetPaymentEventsListUseCase,
+    private readonly paymentEventsList: PaymentEventsListService,
     private readonly paymentEvents: PaymentEventsRepository,
   ) {}
 
@@ -31,7 +31,7 @@ export class PaymentEventsController {
   public getList(
     @Query({ schema: getListQuerySchema }) { from, to }: GetListQueryDto,
   ) {
-    return this.getPaymentEventsList.execute({ from, to });
+    return this.paymentEventsList.getList({ from, to });
   }
 
   @Get(':id')

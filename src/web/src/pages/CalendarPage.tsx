@@ -1,12 +1,14 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { Pencil, Trash2 } from 'lucide-react'
 import { useMemo, useState } from 'react'
+import { fetchPeriodBalance } from '../api/balance.ts'
 import {
   deletePaymentEvent,
   fetchPaymentEvents,
   formatDate,
   type PaymentEvent,
 } from '../api/payment-events.ts'
+import { invalidatePaymentData } from '../api/query-invalidation.ts'
 import { CreatePaymentEventDialog } from './CreatePaymentEventDialog.tsx'
 import './calendar.css'
 
@@ -141,7 +143,7 @@ export function CalendarPage() {
   const removeEvent = useMutation({
     mutationFn: deletePaymentEvent,
     onSuccess: async () => {
-      await queryClient.invalidateQueries({ queryKey: ['payment-events'] })
+      await invalidatePaymentData(queryClient)
       setPendingDelete(null)
     },
   })
@@ -149,6 +151,13 @@ export function CalendarPage() {
   const days = useMemo(() => buildMonth(year, month), [year, month])
   const rangeStart = days[0].date
   const rangeEnd = days[days.length - 1].date
+  const monthStart = useMemo(() => new Date(year, month, 1), [year, month])
+  const monthEnd = useMemo(() => new Date(year, month + 1, 0), [year, month])
+
+  const periodBalance = useQuery({
+    queryKey: ['period-balance', year, month],
+    queryFn: () => fetchPeriodBalance(monthStart, monthEnd),
+  })
 
   const paymentEvents = useQuery({
     queryKey: [
@@ -168,7 +177,25 @@ export function CalendarPage() {
   )
   const negativeEvents = dayEvents.filter((event) => event.amount < 0)
   const positiveEvents = dayEvents.filter((event) => event.amount > 0)
-  const dayTotal = dayEvents.reduce((sum, event) => sum + event.amount, 0)
+  const balanceByDay = useMemo(() => {
+    const map = new Map<string, number>()
+    for (const item of periodBalance.data?.byDays ?? []) {
+      map.set(item.date, item.balance)
+    }
+    return map
+  }, [periodBalance.data?.byDays])
+  const selectedDayBalance = balanceByDay.get(selectedDate) ?? 0
+  const balanceUnavailable =
+    periodBalance.isError ||
+    (periodBalance.isSuccess && periodBalance.data === undefined)
+  const balanceAmountLabel = (
+    amount: number | undefined,
+    fallback = '—',
+  ): string => {
+    if (periodBalance.isPending) return '—'
+    if (balanceUnavailable) return fallback
+    return formatAmount(amount ?? 0)
+  }
   const dayMarks = useMemo(() => {
     const marks = new Map<string, { plus: boolean; minus: boolean }>()
     for (const event of paymentEvents.data ?? []) {
@@ -200,24 +227,43 @@ export function CalendarPage() {
   return (
     <main className="calendar">
       <header className="calendar__header">
-        <div className="calendar__nav">
-          <button
-            type="button"
-            className="calendar__step"
-            aria-label="Предыдущий месяц"
-            onClick={() => shiftMonth(-1)}
+        <div className="calendar__headline">
+          <div className="calendar__nav">
+            <button
+              type="button"
+              className="calendar__step"
+              aria-label="Предыдущий месяц"
+              onClick={() => shiftMonth(-1)}
+            >
+              ‹
+            </button>
+            <h1 className="calendar__month">{MONTHS[month]}</h1>
+            <button
+              type="button"
+              className="calendar__step"
+              aria-label="Следующий месяц"
+              onClick={() => shiftMonth(1)}
+            >
+              ›
+            </button>
+          </div>
+          <div
+            className="calendar__period-totals"
+            aria-busy={periodBalance.isFetching}
           >
-            ‹
-          </button>
-          <h1 className="calendar__month">{MONTHS[month]}</h1>
-          <button
-            type="button"
-            className="calendar__step"
-            aria-label="Следующий месяц"
-            onClick={() => shiftMonth(1)}
-          >
-            ›
-          </button>
+            <p className="calendar__period-total">
+              <span>Расходы</span>
+              <span className={amountClass(periodBalance.data?.expenses ?? 0)}>
+                {balanceAmountLabel(periodBalance.data?.expenses)}
+              </span>
+            </p>
+            <p className="calendar__period-total">
+              <span>Пополнения</span>
+              <span className={amountClass(periodBalance.data?.revenues ?? 0)}>
+                {balanceAmountLabel(periodBalance.data?.revenues)}
+              </span>
+            </p>
+          </div>
         </div>
         <label className="calendar__year">
           <span>Год</span>
@@ -299,8 +345,10 @@ export function CalendarPage() {
             <h2>{formatLong(selected)}</h2>
           </div>
           <p className="day__total day__total--all">
-            <span>Итого за день</span>
-            <span className={amountClass(dayTotal)}>{formatAmount(dayTotal)}</span>
+            <span>На текущий день</span>
+            <span className={amountClass(selectedDayBalance)}>
+              {balanceAmountLabel(selectedDayBalance)}
+            </span>
           </p>
         </div>
         <div className="day__lists">

@@ -5,10 +5,10 @@ import { migrate } from 'drizzle-orm/node-sqlite/migrator';
 import type { NodeSQLiteDatabase } from 'drizzle-orm/node-sqlite';
 import { PaymentEventsModule } from '@infrastructure/payment-events/payment-events.module.js';
 import { PaymentEventsRepository } from '@infrastructure/payment-events/payment-events.repository.js';
-import { GetPaymentEventsListUseCase } from './get-payment-events-list.use-case.js';
+import { PaymentEventsListService } from './payment-events-list.service.js';
 
-describe('GetPaymentEventsListUseCase', () => {
-  let useCase: GetPaymentEventsListUseCase;
+describe('GetPaymentEventsListService', () => {
+  let service: PaymentEventsListService;
   let repository: PaymentEventsRepository;
 
   beforeEach(async () => {
@@ -20,14 +20,14 @@ describe('GetPaymentEventsListUseCase', () => {
         }),
         PaymentEventsModule,
       ],
-      providers: [GetPaymentEventsListUseCase],
+      providers: [PaymentEventsListService],
     }).compile();
 
     migrate(moduleRef.get<NodeSQLiteDatabase>(getDrizzleToken()), {
       migrationsFolder: 'drizzle',
     });
 
-    useCase = moduleRef.get(GetPaymentEventsListUseCase);
+    service = moduleRef.get(PaymentEventsListService);
     repository = moduleRef.get(PaymentEventsRepository);
   });
 
@@ -39,7 +39,7 @@ describe('GetPaymentEventsListUseCase', () => {
       isPeriodic: false,
     });
 
-    const result = useCase.execute({
+    const result = service.getList({
       from: new Date(2026, 2, 1),
       to: new Date(2026, 2, 31),
     });
@@ -55,7 +55,7 @@ describe('GetPaymentEventsListUseCase', () => {
       isPeriodic: true,
     });
 
-    const result = useCase.execute({
+    const result = service.getList({
       from: new Date(2026, 2, 1),
       to: new Date(2026, 3, 30),
     });
@@ -75,7 +75,7 @@ describe('GetPaymentEventsListUseCase', () => {
       moveToWorkday: true,
     });
 
-    const result = useCase.execute({
+    const result = service.getList({
       from: new Date(2026, 2, 1),
       to: new Date(2026, 2, 13),
     });
@@ -92,7 +92,7 @@ describe('GetPaymentEventsListUseCase', () => {
       moveToWorkday: true,
     });
 
-    const result = useCase.execute({
+    const result = service.getList({
       from: new Date(2026, 4, 1),
       to: new Date(2026, 4, 31),
     });
@@ -110,7 +110,7 @@ describe('GetPaymentEventsListUseCase', () => {
       moveToWorkday: true,
     });
 
-    const result = useCase.execute({
+    const result = service.getList({
       from: new Date(2026, 4, 2),
       to: new Date(2026, 4, 10),
     });

@@ -6,6 +6,7 @@ import {
   updatePaymentEvent,
   type PaymentEvent,
 } from '../api/payment-events.ts'
+import { invalidatePaymentData } from '../api/query-invalidation.ts'
 
 type CreatePaymentEventDialogProps = {
   date: Date
@@ -31,7 +32,7 @@ export function CreatePaymentEventDialog({
     mutationFn: (body: Parameters<typeof createPaymentEvent>[0]) =>
       event ? updatePaymentEvent(event.id, body) : createPaymentEvent(body),
     onSuccess: async () => {
-      await queryClient.invalidateQueries({ queryKey: ['payment-events'] })
+      await invalidatePaymentData(queryClient)
       onClose()
     },
   })
