@@ -27,7 +27,7 @@
 
 ## money-plan
 
-Клиентский SPA в `src/web/` собирается Vite в статику `src/web/dist` (без серверного рендера). Nest эту папку пока не раздаёт.
+Клиентский SPA в `src/web/` собирается Vite в `src/web/dist`. Зависимости фронта — в корневом `package.json`; для dev/production достаточно `npm install` в корне. Nest раздаёт `src/web/dist` в production (`start:prod`).
 
 ```bash
 # локальный Vite с HMR, не уходит в Nest

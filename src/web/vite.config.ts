@@ -1,11 +1,16 @@
 import react from '@vitejs/plugin-react'
+import { dirname } from 'node:path'
+import { fileURLToPath } from 'node:url'
 import { defineConfig } from 'vite'
 
-// https://vite.dev/config/
+const webRoot = dirname(fileURLToPath(import.meta.url))
+
 export default defineConfig({
+  root: webRoot,
   plugins: [react()],
   build: {
     outDir: 'dist',
+    emptyOutDir: true,
   },
   server: {
     proxy: {
