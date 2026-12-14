@@ -6,3 +6,7 @@ export {
   getListQuerySchema,
   type GetListQueryDto,
 } from './get-list-query.dto.js';
+export {
+  updateOneBodySchema,
+  type UpdateOneBodyDto,
+} from './update-one-body.dto.js';

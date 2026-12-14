@@ -9,23 +9,29 @@ import {
   Put,
   Query,
 } from '@nestjs/common';
-import { PaymentEventsRepository } from '../../domains/payment-events/payment-events.repository.js';
+import { GetPaymentEventsListUseCase } from '@application/payment-events/use-cases/index.js';
+import { PaymentEventsRepository } from '@infrastructure/payment-events/payment-events.repository.js';
 import {
   createOneBodySchema,
   getListQuerySchema,
+  updateOneBodySchema,
   type CreateOneBodyDto,
   type GetListQueryDto,
+  type UpdateOneBodyDto,
 } from './dto/index.js';
 
 @Controller('payment-events')
 export class PaymentEventsController {
-  constructor(private readonly paymentEvents: PaymentEventsRepository) {}
+  constructor(
+    private readonly getPaymentEventsList: GetPaymentEventsListUseCase,
+    private readonly paymentEvents: PaymentEventsRepository,
+  ) {}
 
   @Get()
   public getList(
     @Query({ schema: getListQuerySchema }) { from, to }: GetListQueryDto,
   ) {
-    return this.paymentEvents.getList({ from, to });
+    return this.getPaymentEventsList.execute({ from, to });
   }
 
   @Get(':id')
@@ -45,7 +51,7 @@ export class PaymentEventsController {
   @Put(':id')
   public updateOne(
     @Param('id', ParseIntPipe) id: number,
-    @Body({ schema: createOneBodySchema }) updateDto: CreateOneBodyDto,
+    @Body({ schema: updateOneBodySchema }) updateDto: UpdateOneBodyDto,
   ) {
     return this.paymentEvents.updateOne(id, updateDto);
   }

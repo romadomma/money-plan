@@ -18,7 +18,16 @@
     "skipLibCheck": true,
     "strict": true,
     "strictPropertyInitialization": false,
-    "types": ["vitest/globals", "node"]
+    "types": ["vitest/globals", "node"],
+    "baseUrl": ".",
+    "ignoreDeprecations": "6.0",
+    "paths": {
+      "@api/types/*": ["src/api/common/types/*"],
+      "@api/utils/*": ["src/api/common/utils/*"],
+      "@api/*": ["src/api/api/*"],
+      "@application/*": ["src/api/application/*"],
+      "@infrastructure/*": ["src/api/infrastructure/*"]
+    },
   },
   "include": ["src/api/**/*", "test/**/*"],
   "exclude": ["node_modules", "dist", "src/web"]

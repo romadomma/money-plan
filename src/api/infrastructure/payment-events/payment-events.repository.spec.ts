@@ -48,18 +48,25 @@ describe('PaymentEventsRepository', () => {
     expect(repository.getOne(created.id)).toEqual(created);
 
     const listed = repository.getList({
-      from: new Date(created.createdAt.getTime() - 1000),
-      to: new Date(created.createdAt.getTime() + 1000),
+      from: new Date(2026, 11, 12),
+      to: new Date(2026, 11, 12),
     });
     expect(listed).toEqual([created]);
     expect(
       repository.getList({
-        from: new Date(created.createdAt.getTime() + 60_000),
+        from: new Date(2026, 11, 13),
       }),
     ).toEqual([]);
 
     const updated = repository.updateOne(created.id, { name: 'rent updated' });
     expect(updated?.name).toBe('rent updated');
+    expect(updated?.date).toBe('2026-12-12');
+
+    const withDateChange = repository.updateOne(created.id, {
+      name: 'rent',
+      date: '2026-12-20',
+    });
+    expect(withDateChange?.date).toBe('2026-12-12');
     expect(updated?.updatedAt.getTime()).toBeGreaterThanOrEqual(
       created.updatedAt.getTime(),
     );

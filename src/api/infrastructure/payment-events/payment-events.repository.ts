@@ -6,6 +6,7 @@ import {
 import { InjectDrizzle } from '@nestjs/drizzle';
 import { and, desc, eq, gte, lte, type SQL } from 'drizzle-orm';
 import type { NodeSQLiteDatabase } from 'drizzle-orm/node-sqlite';
+import { toIsoDateString } from '../../common/utils/dates.js';
 import {
   paymentEvents,
   type NewPaymentEvent,
@@ -15,21 +16,30 @@ import {
 export type PaymentEventListQuery = {
   from?: Date;
   to?: Date;
+  isPeriodic?: boolean;
 };
 
 @Injectable()
 export class PaymentEventsRepository {
   constructor(@InjectDrizzle() private readonly db: NodeSQLiteDatabase) {}
 
-  public getList({ from, to }: PaymentEventListQuery): PaymentEventEntity[] {
+  public getList({
+    from,
+    to,
+    isPeriodic,
+  }: PaymentEventListQuery): PaymentEventEntity[] {
     const filters: SQL[] = [];
 
     if (from) {
-      filters.push(gte(paymentEvents.createdAt, from));
+      filters.push(gte(paymentEvents.date, toIsoDateString(from)));
     }
 
     if (to) {
-      filters.push(lte(paymentEvents.createdAt, to));
+      filters.push(lte(paymentEvents.date, toIsoDateString(to)));
+    }
+
+    if (typeof isPeriodic === 'boolean') {
+      filters.push(eq(paymentEvents.isPeriodic, isPeriodic));
     }
 
     const query = this.db
@@ -53,13 +63,11 @@ export class PaymentEventsRepository {
   }
 
   public createOne(data: NewPaymentEvent): PaymentEventEntity {
-    const row = this.db
-      .insert(paymentEvents)
-      .values(data)
-      .returning()
-      .get();
+    const row = this.db.insert(paymentEvents).values(data).returning().get();
     if (!row) {
-      throw new InternalServerErrorException('Не удалось создать платежное событие.');
+      throw new InternalServerErrorException(
+        'Не удалось создать платежное событие.',
+      );
     }
     return row;
   }
@@ -68,9 +76,11 @@ export class PaymentEventsRepository {
     id: number,
     data: Partial<NewPaymentEvent>,
   ): PaymentEventEntity | undefined {
+    const { date: _date, ...patch } = data;
+
     return this.db
       .update(paymentEvents)
-      .set(data)
+      .set(patch)
       .where(eq(paymentEvents.id, id))
       .returning()
       .get();
